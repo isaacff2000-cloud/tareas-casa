@@ -213,18 +213,20 @@ test('te han devuelto una tarea: al momento y con la nota; de noche, a las 08:00
   ok(b, crear('bano', semanal([3], { quien: 'cualquiera' }), { nombre: 'Baño' }));
   const { c, a, recibidos, reloj } = montar(b);
   c.iniciar(1e9);
+  // Espera a que el cartero atienda la devolución y termine de enviar, tarde lo que tarde el equipo
+  const atendido = async () => { do await new Promise((r) => setImmediate(r)); while (c.ocupado); };
   try {
     ok(b, { tipo: 'aparicion.hecha', aparicion: 'bano|2026-11-25', hechaPor: ['a'], dia: '2026-11-25' });
     reloj.t = madrid('2026-11-25', '18:00');
     ok(b, { tipo: 'aparicion.devolver', aparicion: 'bano|2026-11-25', nota: 'falta el espejo' }, 'b');
-    await new Promise((r) => setTimeout(r, 20));
+    await atendido();
     assert.deepEqual(recibidos('a').map((d) => [d.titulo, d.cuerpo]), [['↩ Dos te ha devuelto «Baño»', '«falta el espejo»']]);
     assert.equal(recibidos('b').length, 0, 'a quien la devuelve no se le avisa');
     // De noche: espera a las 08:00
     ok(b, { tipo: 'aparicion.hecha', aparicion: 'bano|2026-11-25', hechaPor: ['a'], dia: '2026-11-25' });
     reloj.t = madrid('2026-11-25', '23:30');
     ok(b, { tipo: 'aparicion.devolver', aparicion: 'bano|2026-11-25' }, 'b');
-    await new Promise((r) => setTimeout(r, 20));
+    await atendido();
     await a('2026-11-26', '07:59');
     assert.equal(recibidos('a').length, 1);
     await a('2026-11-26', '08:00');
@@ -235,7 +237,7 @@ test('te han devuelto una tarea: al momento y con la nota; de noche, a las 08:00
     reloj.t = madrid('2026-11-26', '01:00');
     b.reloj.fijar('2026-11-26');
     ok(b, { tipo: 'aparicion.devolver', aparicion: 'bano|2026-11-25' }, 'b');
-    await new Promise((r) => setTimeout(r, 20));
+    await atendido();
     ok(b, { tipo: 'aparicion.hecha', aparicion: 'bano|2026-11-25', hechaPor: ['a'], dia: '2026-11-25' });
     await a('2026-11-26', '08:00');
     assert.equal(recibidos('a').length, 2);

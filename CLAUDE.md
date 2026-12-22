@@ -5,7 +5,6 @@ Tareas semanales de casa con puntos y avisos. Uso y comandos en `README.md`; dec
 ## Probar
 El host no tiene Node: `npm test` se ejecuta dentro de la imagen de la app, sobre una copia del código y nunca con los datos reales (skill `app-casa`, `scripts/pruebas.sh`).
 De principio a fin: `test/e2e_app.py` (Playwright, dos móviles). Servidor de pruebas: `TAREAS_PRUEBAS=1`, y `TAREAS_HOY=AAAA-MM-DD` para fijar el día.
-La prueba «te han devuelto una tarea» espera solo 20 ms y puede fallar con el equipo cargado: repítela sola antes de buscar un fallo.
 
 ## Desplegar
 **Un push a `main` publica:** GitHub Actions prueba, sube la imagen a ghcr y el portátil la instala solo esa noche. No hagas push sin permiso expreso. Para no esperar, con la CI en verde: `podman pull` de esa imagen y `systemctl --user restart tareas-casa`.
